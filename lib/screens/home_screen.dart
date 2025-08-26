@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fmdt_quiz_app/providers/quiz_provider.dart';
 import 'package:fmdt_quiz_app/screens/categories_screen.dart';
 import 'package:fmdt_quiz_app/widgets/show_quiz_dialog.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,6 +20,22 @@ class _HomeScreenState extends State<HomeScreen> {
     {"name": "History", "icon": "assets/images/history.svg"},
     {"name": "Animals", "icon": "assets/images/animals.svg"},
   ];
+
+  String? userName;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    final prefs = SharedPreferencesAsync();
+    final name = await prefs.getString("first_name") ?? "Emmanuel";
+    setState(() {
+      userName = name;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +55,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundImage: AssetImage("assets/images/profile.png"),
                   ),
                   const SizedBox(width: 30),
-                  const Text(
-                    "Hi, Emmanuel",
+                  Text(
+                    "Hi, $userName",
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -142,7 +161,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     var category = categories[index];
                     return GestureDetector(
                       onTap: () {
-                        showQuizDialog(context, category["name"]);
+                        Provider.of<QuizProvider>(
+                          context,
+                          listen: false,
+                        ).getQuizInfoSharedPref(category["name"]);
+                        showQuizDialog(context);
                       },
                       child: Container(
                         decoration: BoxDecoration(

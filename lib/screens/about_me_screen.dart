@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fmdt_quiz_app/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AboutMeScreen extends StatefulWidget {
   const AboutMeScreen({super.key});
@@ -93,6 +94,8 @@ class _AboutMeScreenState extends State<AboutMeScreen> {
                         setState(() {
                           isSubmitting = true;
                         });
+                        final prefs = SharedPreferencesAsync();
+                        prefs.setString("first_name", firstNameController.text);
                         Future.delayed(const Duration(seconds: 2), () {
                           setState(() {
                             isSubmitting = false;

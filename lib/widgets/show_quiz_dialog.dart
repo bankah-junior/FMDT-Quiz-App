@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:fmdt_quiz_app/screens/quiz_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:fmdt_quiz_app/providers/difficulty_provider.dart';
+import 'package:fmdt_quiz_app/providers/quiz_provider.dart';
 
-void showQuizDialog(BuildContext context, String data) {
-  int questionCount = 5;
+void showQuizDialog(BuildContext context) {
+  int questionCount = Provider.of<QuizProvider>(
+    context,
+    listen: false,
+  ).questionCounts;
 
   showDialog(
     context: context,
@@ -67,46 +71,57 @@ void showQuizDialog(BuildContext context, String data) {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          cQuizControlButton(
-                            child: const Icon(
-                              Icons.remove,
-                              color: Colors.orange,
-                            ),
-                            onPressed: () {
-                              if (questionCount > 1) {
-                                setState(() => questionCount--);
-                              }
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 70,
-                            height: 48,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color.fromRGBO(244, 244, 244, 1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              questionCount.toString(),
-                              style: const TextStyle(
-                                fontFamily: "Raleway",
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
+                      Consumer<QuizProvider>(
+                        builder: (context, quizProvider, child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              cQuizControlButton(
+                                child: const Icon(
+                                  Icons.remove,
+                                  color: Colors.orange,
+                                ),
+                                onPressed: () {
+                                  if (questionCount > 1) {
+                                    setState(() => questionCount--);
+                                    quizProvider.setQuestionCounts(
+                                      questionCount,
+                                    );
+                                  }
+                                },
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          cQuizControlButton(
-                            child: const Icon(Icons.add, color: Colors.orange),
-                            onPressed: () {
-                              setState(() => questionCount++);
-                            },
-                          ),
-                        ],
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 70,
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: const Color.fromRGBO(244, 244, 244, 1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  quizProvider.questionCounts.toString(),
+                                  style: const TextStyle(
+                                    fontFamily: "Raleway",
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              cQuizControlButton(
+                                child: const Icon(
+                                  Icons.add,
+                                  color: Colors.orange,
+                                ),
+                                onPressed: () {
+                                  setState(() => questionCount++);
+                                  quizProvider.setQuestionCounts(questionCount);
+                                },
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -124,8 +139,8 @@ void showQuizDialog(BuildContext context, String data) {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Consumer<DifficultyProvider>(
-                        builder: (context, difficultyProvider, child) {
+                      Consumer<QuizProvider>(
+                        builder: (context, quizProvider, child) {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
@@ -133,11 +148,11 @@ void showQuizDialog(BuildContext context, String data) {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: DropdownButtonFormField<String>(
-                              value: difficultyProvider.difficulty,
+                              value: quizProvider.difficulty,
                               decoration: const InputDecoration(
                                 border: InputBorder.none,
                               ),
-                              items: difficultyProvider.difficultyModes
+                              items: quizProvider.difficultyModes
                                   .map(
                                     (diff) => DropdownMenuItem(
                                       value: diff,
@@ -154,7 +169,7 @@ void showQuizDialog(BuildContext context, String data) {
                                   .toList(),
                               onChanged: (value) {
                                 if (value != null) {
-                                  difficultyProvider.setDifficulty(value);
+                                  quizProvider.setDifficulty(value);
                                 }
                               },
                             ),
@@ -177,7 +192,23 @@ void showQuizDialog(BuildContext context, String data) {
                         ),
                       ),
                       onPressed: () {
+                        Provider.of<QuizProvider>(
+                          context,
+                          listen: false,
+                        ).saveQuizInfoToSharedPreff();
                         Navigator.of(context).pop();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => QuizScreen(
+                              title: Provider.of<QuizProvider>(
+                                context,
+                                listen: false,
+                              ).category,
+                              questions: questionCount,
+                            ),
+                          ),
+                        );
                       },
                       child: const Text(
                         "Start Quiz",
