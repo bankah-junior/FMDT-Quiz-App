@@ -19,9 +19,9 @@ class _QuizScreenState extends State<QuizScreen> {
       appBar: AppBar(title: Text(widget.title)),
       body: Center(
         child: Consumer<QuizProvider>(
-          builder: (context, QuizProvider, child) {
+          builder: (context, quizProvider, child) {
             return Text(
-              "Get ready for your ${widget.questions} ${QuizProvider.difficulty} questions on ${widget.title}!!!",
+              "Get ready for your ${widget.questions} ${quizProvider.difficulty} questions on ${widget.title}!!!",
             );
           },
         ),
