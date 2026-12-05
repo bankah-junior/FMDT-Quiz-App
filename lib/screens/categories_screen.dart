@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fmdt_quiz_app/providers/quiz_provider.dart';
 import 'package:fmdt_quiz_app/widgets/show_quiz_dialog.dart';
+import 'package:provider/provider.dart';
 
 class CategoriesScreen extends StatelessWidget {
   CategoriesScreen({super.key});
@@ -50,7 +52,11 @@ class CategoriesScreen extends StatelessWidget {
             var category = categories[index];
             return GestureDetector(
               onTap: () {
-                showQuizDialog(context, category["name"]);
+                Provider.of<QuizProvider>(
+                  context,
+                  listen: false,
+                ).getQuizInfoSharedPref(category["name"]);
+                showQuizDialog(context);
               },
               child: Container(
                 decoration: BoxDecoration(

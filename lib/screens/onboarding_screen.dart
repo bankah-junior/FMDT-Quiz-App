@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fmdt_quiz_app/screens/about_me_screen.dart';
+import 'package:fmdt_quiz_app/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -56,11 +58,27 @@ class OnboardingScreen extends StatelessWidget {
           Column(
             children: [
               GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => AboutMeScreen()),
-                  );
+                onTap: () async {
+                  final prefs = SharedPreferencesAsync();
+                  if (await prefs.getString("first_name") == null) {
+                    if (context.mounted) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AboutMeScreen(),
+                        ),
+                      );
+                    }
+                  } else {
+                    if (context.mounted) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HomeScreen(),
+                        ),
+                      );
+                    }
+                  }
                 },
                 child: Container(
                   width: deviceWidth,
